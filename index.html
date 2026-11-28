@@ -1441,18 +1441,15 @@ const NOTES0 = [
 const SERVICE_NUMBER = '1860 425 5678';
 
 /* ---------- demo script ---------- */
-const SCREENS = [{ k: 'home', label: 'Service landing' }, { k: 'book', label: 'Choose a service' }, { k: 'address', label: 'Address' }, { k: 'schedule', label: 'Schedule' }, { k: 'exists', label: 'Already booked' }, { k: 'preinstall', label: 'Pre-installation' }];
-const NAMES = ['Service landing', 'Book a service', 'Address and pin code', 'Slot and confirmation', 'Request already exists', 'Pre-installation checklist'];
+const SCREENS = [{ k: 'home', label: 'Service landing' }, { k: 'book', label: 'Book a service' }, { k: 'schedule', label: 'Schedule' }];
+const NAMES = ['Service landing', 'Book a service', 'Slot and confirmation'];
 const CAPTIONS = [
   'Rajat opens the Support tab. The service landing page opens, and he taps Book a service.',
   'Booking is three steps. He picks Service, checks his washing machine details, then the issue and its detail from the option sheets. The issue opens only after an appliance is chosen.',
-  'His saved Home address is selected. Adding another one checks the pin code first, fills city and state from it, and offers the areas for that pin code. Landmark is optional.',
-  'Today and Sunday are unavailable, so he picks Thursday morning. The warranty covers the visit, so the charge is ₹0. Booking returns only a reference number (refId) because CRM has not created the ticket yet.',
-  'Booking checks the tickets the landing page already loaded. His AC has an open service ticket, so picking it opens "An active service request already exists for this appliance" and Continue disappears. A new dishwasher by type matches the dishwasher request still at Request Submitted, so he tracks that one instead of raising a duplicate.',
-  'For Installation he picks the appliance type straight away. A Pre-installation checklist card appears, and opens Get ready for installation: the sections, checks, Good to know and Good to have all come from pre-installation-checklist.json. Ticking is optional, Share sends the list, and I\u2019m ready logs the response and returns to the appliance choice. The dryer\'s "Where it will go" is pick one.'
+  'Today and Sunday are unavailable, so he picks Thursday morning. The warranty covers the visit, so the charge is ₹0. Booking returns only a reference number (refId) because CRM has not created the ticket yet.'
 ];
 const PACE = 1.8;
-const DUR = [6000, 27000, 35000, 20000, 36000, 108000];
+const DUR = [6000, 27000, 20000];
 /* Autoplay scripts run from the first render, so handlers they call are read through a ref that always holds the latest closure. */
 function useLive(fn) { const r = useRef(fn); r.current = fn; return r; }
 
@@ -2452,7 +2449,7 @@ function PH({ title, sub, onBack, onCopy, backTap }) {
 function CloseBar({ onClose }) {
   return html`<div className="ph" style=${{ justifyContent: 'flex-end' }}><button className="rbtn" aria-label="Close" onClick=${onClose}><${MI} n="close" s=${18} /></button></div>`;
 }
-const BookHeader = ({ title, step, onBack }) => html`<div><${PH} title=${title} sub=${'Book a service · Step ' + step + ' of 3'} onBack=${onBack} /><div className="prog" style=${{ marginTop: 8 }}>${[1, 2, 3].map(n => html`<i key=${n} className=${n <= step ? 'on' : ''}></i>`)}</div></div>`;
+const BookHeader = ({ title, step, onBack }) => html`<div><${PH} title=${title} sub=${'Book a service · Step ' + step + ' of 2'} onBack=${onBack} /><div className="prog" style=${{ marginTop: 8 }}>${[1, 2].map(n => html`<i key=${n} className=${n <= step ? 'on' : ''}></i>`)}</div></div>`;
 const STitle = ({ t, trail, mt }) => html`<div className="stitle" style=${mt != null ? { marginTop: mt } : null}><span className="f-pageTitle">${t}</span>${trail && html`<span className="f-histCount c-sec">${trail}</span>`}</div>`;
 const Primary = ({ label, enabled = true, onClick, tap, arrow = true }) => html`<button className="pill-ink vprimary f-bodyStrong" data-tap=${tap} disabled=${!enabled} onClick=${onClick}>${label}${arrow && html`<${MI} n="arrow" s=${17} />`}</button>`;
 const Radio = ({ on }) => html`<span className=${'radio' + (on ? ' on' : '')}></span>`;
@@ -2605,8 +2602,8 @@ function Book({ auto, booking, setBooking, go, ticket, mw, rules, flow }) {
   const [toast, setToast] = useToast();
   const install = b.type === 'install';
   const nl = install || nlState;
-  const existing = findExistingRequest(b, ticket, mw || { state: 'cancelled' });
-  const checklist = install ? checklistFor(b.kind) : null;
+  const existing = null;
+  const checklist = null;
   const ready = install ? b.kind != null : (b.app || b.kind != null) && b.issue != null && b.sub != null;
   const issues = ISSUES;
   const pickType = t => { setNl(false); set({ type: t, app: t === 'install' ? null : b.app, kind: null, issue: null, sub: null }); setShowExisting(false); };
@@ -2655,7 +2652,7 @@ function Book({ auto, booking, setBooking, go, ticket, mw, rules, flow }) {
     await tap('opt-0', () => { set({ issue: 0, sub: null }); setSheet(null); });
     await sleep(500); await tap('sub', () => setSheet('sub')); await sleep(700);
     await tap('opt-1', () => { set({ sub: 1 }); setSheet(null); });
-    await sleep(600); await tap('continue', () => go('address'));
+    await sleep(600); await tap('continue', () => go('schedule'));
   });
   const backToTypes = useRef(false);
   useEffect(() => {
@@ -2697,7 +2694,7 @@ function Book({ auto, booking, setBooking, go, ticket, mw, rules, flow }) {
         ${hint === 'sub' && html`<div className="f-caption c-red" style=${{ padding: '6px 4px 0' }}>Select the issue first.</div>`}
       </div></div>`}
       ${!existing && html`<div><div style=${{ height: 44 }}></div>
-      <${Primary} label="Continue" tap="continue" enabled=${ready} onClick=${() => go('address')} /></div>`}
+      <${Primary} label="Continue" tap="continue" enabled=${ready} onClick=${() => go('schedule')} /></div>`}
     </div>
     ${existing && showExisting && html`<${ExistingRequestSheet} req=${existing} onTrack=${trackExisting} onClose=${() => setShowExisting(false)} />`}
     <${Toast} text=${toast} />
@@ -2834,7 +2831,7 @@ function Schedule({ auto, booking, setBooking, setTicket, notify, go }) {
       ${!covered && html`<div style=${{ marginTop: 28 }}><${Primary} label="Pay now" arrow=${false} onClick=${() => go('track')} /><div className="f-caption c-sec" style=${{ textAlign: 'center', marginTop: 10 }}>Secure payment · UPI, cards and net banking</div></div>`}
     </div>`; }
   return html`<div className="v">
-    <${BookHeader} title="Schedule a visit" step=${3} onBack=${() => go('address')} />
+    <${BookHeader} title="Schedule a visit" step=${2} onBack=${() => go('book')} />
     <div style=${{ paddingTop: 26 }}>
       <${STitle} t="Select a date" trail="November" />
       <div className="dates">${DAYS.map((d, i) => html`<${DateCard} key=${i} d=${d} on=${b.day === i} tap=${'day-' + i} onClick=${() => set({ day: i })} />`)}</div>
