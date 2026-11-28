@@ -2645,9 +2645,7 @@ function Book({ auto, booking, setBooking, go, ticket, mw, rules, flow }) {
       await show('ck-placement', 'center'); await T('ck-placement-floor'); await sleep(600); await T('ck-placement-wall'); await sleep(1200); await T('ck-ready'); await sleep(1500);
       return;
     }
-    await sleep(900); await tap('type-service', () => set({ type: 'service', issue: null, sub: null }));
-    await sleep(500); await tap('info-wm', () => setSheet('info-wm')); await sleep(1600);
-    await tap('select-app', () => { set({ app: 'wm', issue: null, sub: null }); setSheet(null); });
+    await sleep(900); await tap('radio-wm', () => pickApp('wm'));
     await sleep(500); await show('issue', 'center'); await tap('issue', () => setSheet('issue')); await sleep(700);
     await tap('opt-0', () => { set({ issue: 0, sub: null }); setSheet(null); });
     await sleep(500); await tap('sub', () => setSheet('sub')); await sleep(700);
@@ -2678,7 +2676,7 @@ function Book({ auto, booking, setBooking, go, ticket, mw, rules, flow }) {
           <span className="ph56"><img src=${IMG[a.img]} alt="" /></span>
           <span className="vcol vgrow"><span className="f-primary ell">${a.name}</span><span className="f-past c-sec ell">${a.model}</span><span><${CoverChip} cover=${a.cover} /></span></span>
           <button aria-label="Appliance details" data-tap=${'info-' + a.id} onClick=${e => { e.stopPropagation(); setSheet('info-' + a.id); }}><${MI} n="infoO" s=${20} c="var(--v-sec)" /></button>
-          <${Radio} on=${b.app === a.id} />
+          <span data-tap=${'radio-' + a.id} style=${{ display: 'grid', flex: 'none' }}><${Radio} on=${b.app === a.id} /></span>
         </div>`)}
         <button className="nlrow" data-tap="notlisted" onClick=${() => { setNl(true); set({ app: null, issue: null, sub: null }); setShowExisting(false); }}><span className="c48"><${MI} n="add" s=${20} /></span><span className="vcol vgrow"><span className="f-primary">My appliance isn't listed</span><span className="f-past c-sec">Choose it by type instead</span></span><${Radio} on=${nl} /></button>
       </div></div>`}
@@ -4015,7 +4013,7 @@ function App() {
   const [screen, setScreen] = useState(0);
   const [runId, setRunId] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(1.5);
   const [cc, setCc] = useState(() => window.innerWidth > 520);
   const [ended, setEnded] = useState(false);
   const [rules, setRules] = useState(MATRIX_SHIPPED);
